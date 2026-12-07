@@ -9,10 +9,10 @@ if (!fs.existsSync(guidePath)) {
 }
 
 const xml = fs.readFileSync(guidePath, 'utf8');
-const channelCount = (xml.match(/<channel\\s+[^>]*id=/gi) || []).length;
-const programmeCount = (xml.match(/<programme\\s/gi) || []).length;
+const channelCount = (xml.match(/<channel\s+[^>]*id=/gi) || []).length;
+const programmeCount = (xml.match(/<programme\s/gi) || []).length;
 
-if (!/^\\s*(<\\?xml[^>]*>\\s*)?<tv(?:\\s|>)/i.test(xml) || !/<\\/tv>\\s*$/i.test(xml)) {
+if (!xml.trimStart().startsWith('<?xml') || !xml.trimEnd().endsWith('</tv>')) {
   throw new Error('public/guide.xml is not a complete XMLTV document.');
 }
 if (channelCount < 1 || programmeCount < 1) {
