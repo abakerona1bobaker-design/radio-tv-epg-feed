@@ -67,12 +67,16 @@ def load_previous(path: Path):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--atlas-url", default=DEFAULT_ATLAS_URL)
-    parser.add_argument("--local-guide", type=Path, default=Path("local-guide.xml"))
+    parser.add_argument("--local-guide", type=Path, action="append", default=[])
     parser.add_argument("--output", type=Path, default=Path("public/guide.xml"))
     args = parser.parse_args()
 
     previous_count = load_previous(args.output)
-    local = load_local(args.local_guide)
+    local_sources = []
+    for local_path in args.local_guide:
+        local_data = load_local(local_path)
+        if local_data:
+            local_sources.append((local_path.name, local_data))
 
     atlas = None
     try:
@@ -81,19 +85,17 @@ def main():
     except Exception as exc:
         print(f"WARNING: Broadcast Atlas download failed: {exc}")
 
-    if atlas is None and local is None:
+    if atlas is None and not local_sources:
         raise RuntimeError("No valid EPG source was available; existing guide was left untouched.")
 
     # Local schedules are inserted first so they take precedence for duplicate slots.
-    sources = []
-    if local:
-        sources.append(("local", local))
+    sources = list(local_sources)
     if atlas:
         sources.append(("Broadcast Atlas", atlas))
 
     root = ET.Element("tv", {
         "generator-info-name": "radio-tv-epg-feed",
-        "source-info-name": "Broadcast Atlas + Al Jazeera + Shahid",
+        "source-info-name": "Broadcast Atlas + Al Jazeera + Shahid + beIN",
     })
 
     channel_by_id = {}
