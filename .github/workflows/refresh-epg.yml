@@ -1,0 +1,72 @@
+name: Refresh EPG
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 2,14 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-epg
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out feed repository
+        uses: actions/checkout@v4
+
+      - name: Check out upstream EPG collector
+        uses: actions/checkout@v4
+        with:
+          repository: iptv-org/epg
+          ref: master
+          path: .epg-engine
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: .epg-engine/package-lock.json
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install EPG collector dependencies
+        working-directory: .epg-engine
+        run: npm ci --no-audit --no-fund
+
+      - name: Collect Al Jazeera and Shahid/MBC schedules
+        working-directory: .epg-engine
+        continue-on-error: true
+        run: >
+          npm run grab --
+          --sites=aljazeera.com,shahid.mbc.net
+          --days=2
+          --maxConnections=6
+          --timeout=45000
+          --output=../local-guide.xml
+
+      - name: Merge with Broadcast Atlas and validate
+        run: |
+          python scripts/merge_xmltv.py --local-guide local-guide.xml --output public/guide.xml
+          node scripts/validate-guide.js
+
+      - name: Commit refreshed guide
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/guide.xml
+          if git diff --cached --quiet; then
+            echo "The guide has not changed; no commit is needed."
+          else
+            git commit -m "chore: refresh XMLTV guide"
+            git push
+          fi
