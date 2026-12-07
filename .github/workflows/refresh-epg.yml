@@ -23,6 +23,8 @@ jobs:
     steps:
       - name: Check out feed repository
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Check out upstream EPG collector
         uses: actions/checkout@v4
@@ -68,6 +70,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin main
           git add public/guide.xml
           if git diff --cached --quiet; then
             echo "The guide has not changed; no commit is needed."
