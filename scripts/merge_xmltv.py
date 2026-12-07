@@ -49,7 +49,7 @@ def fetch_atlas(url: str):
         data = response.read(200 * 1024 * 1024 + 1)
     if len(data) > 200 * 1024 * 1024:
         raise ValueError("Broadcast Atlas response exceeded 200 MB")
-    if data[:2] == b"\\x1f\\x8b":
+    if data[:2] == b"\x1f\x8b":
         data = gzip.decompress(data)
     return parse_xml_bytes(data, "Broadcast Atlas")
 
