@@ -1,5 +1,9 @@
 {
+  "name": "radio-tv-epg-feed",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Combined XMLTV feed for the Internet TV & Radio app",
   "scripts": {
-    "build": "node scripts/generate-epg.js"
+    "build": "node scripts/validate-guide.js"
   }
 }
