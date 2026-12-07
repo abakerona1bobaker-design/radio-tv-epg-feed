@@ -54,6 +54,7 @@ jobs:
           npm run grab --
           --sites=aljazeera.com,shahid.mbc.net
           --days=2
+          --lang=ar,en
           --maxConnections=6
           --timeout=45000
           --output=../local-guide.xml
