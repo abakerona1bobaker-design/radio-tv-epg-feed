@@ -1,5 +1,5 @@
 {
-  "name": "radio-tv-epg-feed",
+  "name": "radio-tv-epg-feed-deploy",
   "compatibility_date": "2026-12-07",
   "assets": {
     "directory": "./public"
