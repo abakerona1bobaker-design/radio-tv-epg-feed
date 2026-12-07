@@ -1,6 +1,10 @@
 name: Refresh EPG
 
 on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "public/guide.xml"
   workflow_dispatch:
   schedule:
     - cron: "17 2,14 * * *"
