@@ -32,9 +32,18 @@ jobs:
       - name: Apply our local EPG site configurations
         run: |
           mkdir -p .epg-engine/sites/aljazeera.com .epg-engine/sites/shahid.mbc.net .epg-engine/sites/bein.com
+          mkdir -p .epg-engine/sites/elcinema.com .epg-engine/sites/rotana.net .epg-engine/sites/beinsports.com
+          mkdir -p .epg-engine/sites/snrt.ma .epg-engine/sites/roya-tv.com .epg-engine/sites/artonline.tv .epg-engine/sites/chada.ma
           cp -f sources/sites/aljazeera.com/* .epg-engine/sites/aljazeera.com/
           cp -f sources/sites/shahid.mbc.net/* .epg-engine/sites/shahid.mbc.net/
           cp -f sources/sites/bein.com/* .epg-engine/sites/bein.com/
+          cp -f sources/sites/elcinema.com/* .epg-engine/sites/elcinema.com/
+          cp -f sources/sites/rotana.net/* .epg-engine/sites/rotana.net/
+          cp -f sources/sites/beinsports.com/* .epg-engine/sites/beinsports.com/
+          cp -f sources/sites/snrt.ma/* .epg-engine/sites/snrt.ma/
+          cp -f sources/sites/roya-tv.com/* .epg-engine/sites/roya-tv.com/
+          cp -f sources/sites/artonline.tv/* .epg-engine/sites/artonline.tv/
+          cp -f sources/sites/chada.ma/* .epg-engine/sites/chada.ma/
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -80,6 +89,14 @@ jobs:
           print(f"Mapped beIN channels: {len(root.findall('channel'))}")
           PY
 
+      - name: Build unique regional channel list
+        run: >
+          python scripts/build_regional_channels.py
+          --engine .epg-engine
+          --local-guide local-guide.xml
+          --existing-bein .epg-engine/bein-mapped.channels.xml
+          --output .epg-engine/regional-mapped.channels.xml
+
       - name: Collect mapped beIN schedules
         working-directory: .epg-engine
         continue-on-error: true
@@ -91,9 +108,20 @@ jobs:
           --timeout=45000
           --output=../bein-guide.xml
 
+      - name: Collect regional schedules
+        working-directory: .epg-engine
+        continue-on-error: true
+        run: >
+          npm run grab --
+          --channels=regional-mapped.channels.xml
+          --days=2
+          --maxConnections=2
+          --timeout=45000
+          --output=../regional-guide.xml
+
       - name: Merge all sources and validate
         run: |
-          python scripts/merge_xmltv.py --local-guide local-guide.xml --local-guide bein-guide.xml --output public/guide.xml
+          python scripts/merge_xmltv.py --local-guide local-guide.xml --local-guide regional-guide.xml --local-guide bein-guide.xml --output public/guide.xml
           node scripts/validate-guide.js
 
       - name: Commit refreshed guide

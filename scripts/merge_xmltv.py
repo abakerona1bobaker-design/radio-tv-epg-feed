@@ -95,7 +95,7 @@ def main():
 
     root = ET.Element("tv", {
         "generator-info-name": "radio-tv-epg-feed",
-        "source-info-name": "Broadcast Atlas + Al Jazeera + Shahid + beIN",
+        "source-info-name": "Broadcast Atlas + Al Jazeera + Shahid + beIN + regional EPG providers",
     })
 
     channel_by_id = {}
