@@ -14,7 +14,7 @@ permissions:
 
 concurrency:
   group: refresh-epg-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   refresh:
@@ -125,6 +125,7 @@ jobs:
 
       - name: Collect remaining upstream sites (Arabic and English)
         working-directory: .epg-engine
+        timeout-minutes: 15
         continue-on-error: true
         run: |
           node - <<'NODE'
@@ -153,7 +154,7 @@ jobs:
           console.log('Additional configured sites:', sites.length)
           console.log(sites.join(','))
           NODE
-          npm run grab -- --sites="$(cat additional-sites.txt)" --days=2 --lang=ar,en --maxConnections=2 --timeout=45000 --output=../additional-guide.xml
+          npm run grab -- --sites="$(cat additional-sites.txt)" --days=2 --lang=ar,en --maxConnections=8 --timeout=12000 --output=../additional-guide.xml
 
       - name: Merge all sources and validate
         run: |
