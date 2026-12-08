@@ -9,6 +9,7 @@ This repository builds and publishes a combined XMLTV programme guide for the In
 - **Shahid/MBC**: Arabic MBC schedules, including IDs such as `MBC1.ae@SD`, `MBC2.ae@SD`, `MBC3.ae@SD`, `MBC4.ae@SD`, and `MBCAction.ae@SD`.
 - **beIN**: existing Arabic beIN and Al Kass schedules from the `bein.com` collector.
 - **Regional providers**: Elcinema, Rotana, beIN Sports MENA, SNRT Morocco, Roya TV, ART Online, and Chada TV.
+- **Remaining upstream sites**: the refresh workflow also attempts every other site folder that has a `*.config.js` collector, limited to Arabic and English channels. The ten curated regional sources above are excluded from this broad pass because they already have dedicated collection and channel-mapping steps.
 
 The regional provider configurations and their selected channel maps are stored under `sources/sites/` and copied into the upstream `iptv-org/epg` collector before each run. The regional channel list is built at run time: blank XMLTV IDs are discarded, duplicate IDs are resolved by provider priority, and IDs already covered by the Al Jazeera/Shahid or existing beIN sources are excluded. Rotana and Roya are preferred over Elcinema for their shared channel IDs because they are the direct provider sources.
 
@@ -44,3 +45,4 @@ Cloudflare runs `npm run build`, which validates the published XMLTV file.
 - Broadcast Atlas and the upstream EPG project retain their own source attribution in their respective source data and documentation.
 - Some providers may temporarily return no schedules or block automated requests. Their failures are isolated from the other providers; the previous valid guide is protected by the merge checks.
 - Some `epgshare01.online` channel lists have blank `xmltv_id` fields. They are not merged blindly because that could create guide entries that do not match the app's playlist IDs.
+- The broad upstream pass is best-effort: providers can block automated requests, return no Arabic/English channels, or fail individually. Its output is merged only when it contains a valid XMLTV document; local provider schedules retain priority and duplicate channel/time slots are discarded.
