@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<channels>
+  <!--
+    Animal Planet US East feed from epgshare01.online.
+    The upstream epgshare channel catalogue leaves xmltv_id blank, so this
+    curated entry explicitly maps its known US East source ID to the iptv-org
+    playlist ID. This is the East feed, not West or an international edition.
+  -->
+  <channel site="epgshare01.online" site_id="US1#Animal.Planet.US.-.East.us" lang="en" xmltv_id="AnimalPlanet.us@East">Animal Planet US - East</channel>
+</channels>
