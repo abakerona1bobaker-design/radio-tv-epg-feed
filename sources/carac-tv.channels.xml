@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<channels>
+  <channel site="tv.blue.ch" site_id="355" lang="fr" xmltv_id="Carac1.ch@SD">CARAC 1</channel>
+  <channel site="tv.blue.ch" site_id="301" lang="fr" xmltv_id="Carac2.ch@SD">CARAC 2</channel>
+  <channel site="tv.blue.ch" site_id="246" lang="fr" xmltv_id="Carac3.ch@SD">CARAC 3</channel>
+  <channel site="tv.blue.ch" site_id="1082" lang="fr" xmltv_id="Carac4.ch@SD">CARAC 4</channel>
+  <channel site="tv.blue.ch" site_id="41" lang="fr" xmltv_id="Carac5.ch@SD">CARAC 5</channel>
+</channels>
