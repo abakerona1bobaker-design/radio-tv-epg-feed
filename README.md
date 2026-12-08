@@ -29,7 +29,7 @@ The workflow also refreshes twice daily (02:17 and 14:17 UTC).
 ## Feed URL
 
 ```
-https://radio-tv-epg-feed-deploy.abakerona1-bobaker.workers.dev/guide.xml
+https://radio-tv-epg-feed.abakerona1-bobaker.workers.dev/guide.xml
 ```
 
 Use this URL as the XMLTV/EPG URL in the app. It is hosted online; your PC does not need to remain on.
