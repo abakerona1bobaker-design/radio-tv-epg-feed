@@ -193,7 +193,7 @@ jobs:
               compressed = response.read(200 * 1024 * 1024 + 1)
           if len(compressed) > 200 * 1024 * 1024:
               raise ValueError("Pluto TV feed exceeded 200 MB")
-          xml = gzip.decompress(compressed) if compressed[:2] == b"\\x1f\\x8b" else compressed
+          xml = gzip.decompress(compressed) if compressed[:2] == b"\x1f\x8b" else compressed
           root = ET.fromstring(xml)
           if root.tag.lower() != "tv" or not root.findall("channel") or not root.findall("programme"):
               raise ValueError("Pluto TV feed is not a populated XMLTV document")
