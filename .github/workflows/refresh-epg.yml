@@ -234,16 +234,120 @@ jobs:
                   print(f"Russian EPG source unavailable ({url}): {error}")
           PY
 
+      - name: Download Asia-Pacific EPG guides and IPTV playlists
+        continue-on-error: true
+        run: |
+          python - <<'PY'
+          import gzip
+          import json
+          import urllib.request
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          headers = {"User-Agent": "radio-tv-epg-feed/1.0", "Accept-Encoding": "identity"}
+          guide_feeds = {
+              "au": ["https://epg.pw/xmltv/epg_AU.xml.gz"],
+              "nz": ["https://epg.pw/xmltv/epg_NZ.xml.gz"],
+              "jp": ["https://epg.pw/xmltv/epg_JP.xml.gz", "https://epg.wwwsta.com/download/jp.xml"],
+              "kr": ["https://epg.wwwsta.com/download/kr.xml"],
+              "hk": ["https://epg.pw/xmltv/epg_HK.xml.gz"],
+              "tw": ["https://epg.pw/xmltv/epg_TW.xml.gz"],
+              "sg": ["https://epg.pw/xmltv/epg_SG.xml.gz", "https://epg.wwwsta.com/download/xinjiapo.xml"],
+              "my": ["https://epg.pw/xmltv/epg_MY.xml.gz", "https://epg.wwwsta.com/download/malaixiya.xml"],
+              "id": ["https://epg.pw/xmltv/epg_ID.xml.gz"],
+              "ph": ["https://epg.pw/xmltv/epg_PH.xml.gz"],
+              "in": ["https://epg.pw/xmltv/epg_IN.xml.gz"],
+              "vn": ["https://epg.pw/xmltv/epg_VN.xml.gz"],
+          }
+
+          for code, urls in guide_feeds.items():
+              for url in urls:
+                  try:
+                      request = urllib.request.Request(url, headers=headers)
+                      with urllib.request.urlopen(request, timeout=120) as response:
+                          data = response.read(200 * 1024 * 1024 + 1)
+                      if len(data) > 200 * 1024 * 1024:
+                          raise ValueError("feed exceeded 200 MB")
+                      xml = gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data
+                      root = ET.fromstring(xml)
+                      channels, programmes = root.findall("channel"), root.findall("programme")
+                      if root.tag.lower() != "tv" or not channels or not programmes:
+                          raise ValueError("not a populated XMLTV document")
+                      filename = f"asia-{code}-guide.xml"
+                      Path(filename).write_bytes(xml)
+                      print(f"{code.upper()} EPG OK: {len(channels)} channels, {len(programmes)} programmes ({url})")
+                      break
+                  except Exception as error:
+                      print(f"{code.upper()} EPG source failed ({url}): {error}")
+
+          playlist_dir = Path("public/iptv")
+          playlist_dir.mkdir(parents=True, exist_ok=True)
+          countries = {
+              "au": "Australia", "nz": "New Zealand", "jp": "Japan",
+              "kr": "South Korea", "cn": "China", "hk": "Hong Kong",
+              "tw": "Taiwan", "sg": "Singapore", "my": "Malaysia",
+              "id": "Indonesia", "ph": "Philippines", "vn": "Vietnam",
+              "in": "India",
+          }
+          index = []
+          for code, name in countries.items():
+              url = f"https://iptv-org.github.io/iptv/countries/{code}.m3u"
+              try:
+                  request = urllib.request.Request(url, headers=headers)
+                  with urllib.request.urlopen(request, timeout=90) as response:
+                      data = response.read(30 * 1024 * 1024 + 1)
+                  if len(data) > 30 * 1024 * 1024:
+                      raise ValueError("playlist exceeded 30 MB")
+                  text = data.decode("utf-8-sig")
+                  count = sum(1 for line in text.splitlines() if line.startswith("#EXTINF:"))
+                  if not text.lstrip().startswith("#EXTM3U") or count == 0:
+                      raise ValueError("not a populated M3U playlist")
+                  filename = f"{code}.m3u"
+                  (playlist_dir / filename).write_text(text, encoding="utf-8")
+                  index.append({"code": code, "country": name, "channels": count, "url": f"/iptv/{filename}"})
+                  print(f"{name} IPTV OK: {count} entries")
+              except Exception as error:
+                  print(f"{name} IPTV unavailable: {error}")
+
+          region_url = "https://iptv-org.github.io/iptv/regions/apac.m3u"
+          try:
+              request = urllib.request.Request(region_url, headers=headers)
+              with urllib.request.urlopen(request, timeout=120) as response:
+                  data = response.read(50 * 1024 * 1024 + 1)
+              text = data.decode("utf-8-sig")
+              count = sum(1 for line in text.splitlines() if line.startswith("#EXTINF:"))
+              if len(data) <= 50 * 1024 * 1024 and text.lstrip().startswith("#EXTM3U") and count:
+                  (playlist_dir / "apac.m3u").write_text(text, encoding="utf-8")
+                  index.append({"code": "apac", "country": "Asia-Pacific (combined)", "channels": count, "url": "/iptv/apac.m3u"})
+                  print(f"Asia-Pacific combined IPTV OK: {count} entries")
+          except Exception as error:
+              print(f"Asia-Pacific combined IPTV unavailable: {error}")
+
+          (playlist_dir / "index.json").write_text(
+              json.dumps({"updated": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(), "playlists": index}, ensure_ascii=False, indent=2),
+              encoding="utf-8",
+          )
+          print(f"Published {len(index)} IPTV playlist files")
+          PY
+
       - name: Merge all sources and validate
         run: |
-          python scripts/merge_xmltv.py --local-guide pluto-guide.xml --local-guide animal-planet-guide.xml --local-guide carac-tv-guide.xml --local-guide local-guide.xml --local-guide regional-guide.xml --local-guide bein-guide.xml --local-guide additional-guide.xml --local-guide russia-epgpw-guide.xml --local-guide russia-epgone-guide.xml --output public/guide.xml
+          guides=(pluto-guide.xml animal-planet-guide.xml carac-tv-guide.xml local-guide.xml regional-guide.xml bein-guide.xml additional-guide.xml russia-epgpw-guide.xml russia-epgone-guide.xml)
+          for code in au nz jp kr hk tw sg my id ph in vn; do
+            guides+=("asia-${code}-guide.xml")
+          done
+          args=()
+          for guide in "${guides[@]}"; do
+            if [ -s "$guide" ]; then args+=(--local-guide "$guide"); fi
+          done
+          python scripts/merge_xmltv.py "${args[@]}" --output public/guide.xml
           node scripts/validate-guide.js
 
       - name: Commit refreshed guide
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/guide.xml
+          git add public/guide.xml public/iptv/
           if git diff --cached --quiet; then
             echo "The guide has not changed; no commit is needed."
           else
