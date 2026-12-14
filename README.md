@@ -7,6 +7,8 @@ This repository builds and publishes a combined XMLTV programme guide for the In
 - **Broadcast Atlas**: broad international XMLTV coverage, used as the base guide.
 - **Pluto TV**: additional schedules from the Matthuisman Pluto TV XMLTV feed (`i.mjh.nz/PlutoTV/all.xml.gz`); downloaded and validated on each refresh, then merged before the other provider guides.
 - **Russian TV**: additional Russia schedules from EPG.pw (`epg_RU.xml.gz`) and EPG.ONE (`ru2.xml.gz`); both are downloaded and validated on each refresh, then merged after the existing local sources so established channel schedules keep priority.
+- **Asia-Pacific EPG**: Australia, New Zealand, Japan, South Korea, Hong Kong, Taiwan, Singapore, Malaysia, Indonesia, Philippines, India, and Vietnam. EPG.pw feeds are used where listed, with Wanwei EPG as an additional Japan/South Korea/Singapore/Malaysia source.
+- **Asia-Pacific IPTV**: country M3U playlists for Australia, New Zealand, Japan, South Korea, China, Hong Kong, Taiwan, Singapore, Malaysia, Indonesia, Philippines, Vietnam, and India, plus a combined Asia-Pacific playlist. These are fetched from the public iptv-org project, checked for M3U structure, and published under `public/iptv/`.
 - **Al Jazeera**: Arabic and English schedules.
 - **Shahid/MBC**: Arabic MBC schedules, including IDs such as `MBC1.ae@SD`, `MBC2.ae@SD`, `MBC3.ae@SD`, `MBC4.ae@SD`, and `MBCAction.ae@SD`.
 - **beIN**: existing Arabic beIN and Al Kass schedules from the `bein.com` collector.
@@ -44,6 +46,8 @@ Cloudflare runs `npm run build`, which validates the published XMLTV file.
 ## Notes
 
 - EPG schedules are programme metadata only; they do not provide or authorize live TV streams.
+- Asia-Pacific IPTV playlists contain publicly listed streams; availability, language, regional restrictions, and channel quality vary. A playlist entry is not a guarantee that a stream will play in every country or network.
+- IPTV playlist index: `https://radio-tv-epg-feed.abakerona1-bobaker.workers.dev/iptv/index.json`. Individual playlists use `/iptv/au.m3u`, `/iptv/nz.m3u`, `/iptv/jp.m3u`, `/iptv/kr.m3u`, and the other two-letter country codes; the combined Asia-Pacific playlist is `/iptv/apac.m3u`.
 - Broadcast Atlas and the upstream EPG project retain their own source attribution in their respective source data and documentation.
 - Some providers may temporarily return no schedules or block automated requests. Their failures are isolated from the other providers; the previous valid guide is protected by the merge checks.
 - The Russian feeds currently publish programme metadata in Russian. Adding those feeds expands Russian channel coverage but does not itself translate programme titles into English; English translation needs a separate translation stage.
