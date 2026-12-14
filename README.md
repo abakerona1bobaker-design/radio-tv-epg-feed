@@ -5,6 +5,7 @@ This repository builds and publishes a combined XMLTV programme guide for the In
 ## Sources used
 
 - **Broadcast Atlas**: broad international XMLTV coverage, used as the base guide.
+- **Pluto TV**: additional schedules from the Matthuisman Pluto TV XMLTV feed (`i.mjh.nz/PlutoTV/all.xml.gz`); downloaded and validated on each refresh, then merged before the other provider guides.
 - **Al Jazeera**: Arabic and English schedules.
 - **Shahid/MBC**: Arabic MBC schedules, including IDs such as `MBC1.ae@SD`, `MBC2.ae@SD`, `MBC3.ae@SD`, `MBC4.ae@SD`, and `MBCAction.ae@SD`.
 - **beIN**: existing Arabic beIN and Al Kass schedules from the `bein.com` collector.
