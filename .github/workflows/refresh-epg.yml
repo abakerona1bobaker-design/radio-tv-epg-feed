@@ -224,7 +224,7 @@ jobs:
                       data = response.read(200 * 1024 * 1024 + 1)
                   if len(data) > 200 * 1024 * 1024:
                       raise ValueError("feed exceeded 200 MB")
-                  xml = gzip.decompress(data) if data[:2] == b"\\x1f\\x8b" else data
+                  xml = gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data
                   root = ET.fromstring(xml)
                   if root.tag.lower() != "tv" or not root.findall("channel") or not root.findall("programme"):
                       raise ValueError("not a populated XMLTV document")
