@@ -201,9 +201,42 @@ jobs:
           print(f"Pluto TV XMLTV validated: {len(root.findall('channel'))} channels, {len(root.findall('programme'))} programmes")
           PY
 
+      - name: Download and validate Russian XMLTV guides
+        continue-on-error: true
+        run: |
+          python - <<'PY'
+          import gzip
+          import urllib.request
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          feeds = {
+              "russia-epgpw-guide.xml": "https://epg.pw/xmltv/epg_RU.xml.gz",
+              "russia-epgone-guide.xml": "https://epg.one/ru2.xml.gz",
+          }
+          for filename, url in feeds.items():
+              try:
+                  request = urllib.request.Request(
+                      url,
+                      headers={"User-Agent": "radio-tv-epg-feed/1.0", "Accept-Encoding": "identity"},
+                  )
+                  with urllib.request.urlopen(request, timeout=90) as response:
+                      data = response.read(200 * 1024 * 1024 + 1)
+                  if len(data) > 200 * 1024 * 1024:
+                      raise ValueError("feed exceeded 200 MB")
+                  xml = gzip.decompress(data) if data[:2] == b"\\x1f\\x8b" else data
+                  root = ET.fromstring(xml)
+                  if root.tag.lower() != "tv" or not root.findall("channel") or not root.findall("programme"):
+                      raise ValueError("not a populated XMLTV document")
+                  Path(filename).write_bytes(xml)
+                  print(f"{filename}: {len(root.findall('channel'))} channels, {len(root.findall('programme'))} programmes")
+              except Exception as error:
+                  print(f"Russian EPG source unavailable ({url}): {error}")
+          PY
+
       - name: Merge all sources and validate
         run: |
-          python scripts/merge_xmltv.py --local-guide pluto-guide.xml --local-guide animal-planet-guide.xml --local-guide carac-tv-guide.xml --local-guide local-guide.xml --local-guide regional-guide.xml --local-guide bein-guide.xml --local-guide additional-guide.xml --output public/guide.xml
+          python scripts/merge_xmltv.py --local-guide pluto-guide.xml --local-guide animal-planet-guide.xml --local-guide carac-tv-guide.xml --local-guide local-guide.xml --local-guide regional-guide.xml --local-guide bein-guide.xml --local-guide additional-guide.xml --local-guide russia-epgpw-guide.xml --local-guide russia-epgone-guide.xml --output public/guide.xml
           node scripts/validate-guide.js
 
       - name: Commit refreshed guide
