@@ -6,6 +6,7 @@ This repository builds and publishes a combined XMLTV programme guide for the In
 
 - **Broadcast Atlas**: broad international XMLTV coverage, used as the base guide.
 - **Pluto TV**: additional schedules from the Matthuisman Pluto TV XMLTV feed (`i.mjh.nz/PlutoTV/all.xml.gz`); downloaded and validated on each refresh, then merged before the other provider guides.
+- **Russian TV**: additional Russia schedules from EPG.pw (`epg_RU.xml.gz`) and EPG.ONE (`ru2.xml.gz`); both are downloaded and validated on each refresh, then merged after the existing local sources so established channel schedules keep priority.
 - **Al Jazeera**: Arabic and English schedules.
 - **Shahid/MBC**: Arabic MBC schedules, including IDs such as `MBC1.ae@SD`, `MBC2.ae@SD`, `MBC3.ae@SD`, `MBC4.ae@SD`, and `MBCAction.ae@SD`.
 - **beIN**: existing Arabic beIN and Al Kass schedules from the `bein.com` collector.
@@ -45,5 +46,6 @@ Cloudflare runs `npm run build`, which validates the published XMLTV file.
 - EPG schedules are programme metadata only; they do not provide or authorize live TV streams.
 - Broadcast Atlas and the upstream EPG project retain their own source attribution in their respective source data and documentation.
 - Some providers may temporarily return no schedules or block automated requests. Their failures are isolated from the other providers; the previous valid guide is protected by the merge checks.
+- The Russian feeds currently publish programme metadata in Russian. Adding those feeds expands Russian channel coverage but does not itself translate programme titles into English; English translation needs a separate translation stage.
 - Some `epgshare01.online` channel lists have blank `xmltv_id` fields. They are not merged blindly because that could create guide entries that do not match the app's playlist IDs.
 - The broad upstream pass is best-effort: providers can block automated requests, return no Arabic/English channels, or fail individually. Its output is merged only when it contains a valid XMLTV document; local provider schedules retain priority and duplicate channel/time slots are discarded.
