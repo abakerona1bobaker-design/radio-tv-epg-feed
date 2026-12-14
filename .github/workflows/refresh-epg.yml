@@ -234,6 +234,7 @@ jobs:
                   print(f"Russian EPG source unavailable ({url}): {error}")
           PY
 
+      # Asia-Pacific country feeds are downloaded alongside the existing EPG sources.
       - name: Download Asia-Pacific EPG guides and IPTV playlists
         continue-on-error: true
         run: |
