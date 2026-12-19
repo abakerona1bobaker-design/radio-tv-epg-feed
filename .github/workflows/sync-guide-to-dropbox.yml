@@ -1,0 +1,54 @@
+name: Sync EPG guide to Dropbox
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * *"
+  push:
+    paths:
+      - "public/guide.xml"
+      - ".github/workflows/sync-guide-to-dropbox.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-epg-guide-to-dropbox
+  cancel-in-progress: false
+
+jobs:
+  upload-guide:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download current guide.xml
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --retry-delay 5 \
+            "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_REF_NAME}/public/guide.xml" \
+            --output guide.xml
+          test -s guide.xml
+          echo "Downloaded guide.xml ($(du -h guide.xml | cut -f1))"
+
+      - name: Upload guide.xml to Dropbox
+        env:
+          DROPBOX_ACCESS_TOKEN: ${{ secrets.DROPBOX_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DROPBOX_ACCESS_TOKEN:-}" ]; then
+            echo "::error::Missing repository secret DROPBOX_ACCESS_TOKEN. Add a Dropbox API access token in GitHub Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          curl --fail-with-body --silent --show-error \
+            -X POST "https://content.dropboxapi.com/2/files/upload" \
+            -H "Authorization: Bearer ${DROPBOX_ACCESS_TOKEN}" \
+            -H "Dropbox-API-Arg: {\"path\": \"/RadioTV/EPG/guide.xml\", \"mode\": \"overwrite\", \"autorename\": false, \"mute\": true, \"strict_conflict\": false}" \
+            -H "Content-Type: application/octet-stream" \
+            --data-binary @guide.xml \
+            --output dropbox-upload-result.json
+          python3 - <<'PY'
+          import json
+          with open("dropbox-upload-result.json", encoding="utf-8") as f:
+              result = json.load(f)
+          print("Dropbox saved:", result.get("path_display") or result.get("path") or result.get("name"))
+          print("Size:", result.get("size"), "bytes")
+          PY
